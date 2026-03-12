@@ -1,0 +1,36 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <h1>Model Configurations</h1>
+    <a href="/admin/monitor/modelconfig/add/" class="btn">+ New Config</a>
+</div>
+
+<div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+    {% for config in configs %}
+    <div class="card" style="border-left: 4px solid {% if config.is_active %}var(--success){% else %}var(--border-color){% endif %};">
+        <div style="display: flex; justify-content: space-between;">
+            <h3 style="margin-top: 0">{{ config.name }}</h3>
+            {% if config.is_active %}
+                <span class="pill pill-success">Active</span>
+            {% else %}
+                <span class="pill" style="background: var(--border-color)">Inactive</span>
+            {% endif %}
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">Provider: {{ config.provider }}</p>
+        
+        <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+            <div><strong>Temp:</strong> {{ config.temperature }}</div>
+            <div><strong>Max Tokens:</strong> {{ config.max_tokens }}</div>
+        </div>
+        
+        <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <a href="/admin/monitor/modelconfig/{{ config.id }}/change/" style="color: var(--accent); text-decoration: none; font-size: 0.875rem;">Edit Configuration →</a>
+        </div>
+    </div>
+    {% empty %}
+    <p style="color: var(--text-muted);">No model configurations found. Create one in the Django Admin.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

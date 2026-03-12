@@ -1,0 +1,47 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<h1>Request Explorer</h1>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3>All Logged Requests</h3>
+        <input type="text" placeholder="Search prompts..." style="padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-color); color: white; width: 300px;">
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Model</th>
+                <th>Prompt Snippet</th>
+                <th>Latency</th>
+                <th>Tokens</th>
+                <th>Human Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests_list %}
+            <tr>
+                <td>{{ req.created_at|date:"M d, H:i" }}</td>
+                <td><span class="pill pill-success">{{ req.model_name_used }}</span></td>
+                <td>{{ req.prompt|truncatechars:40 }}</td>
+                <td>{{ req.latency_ms }} ms</td>
+                <td>{{ req.tokens_used }}</td>
+                <td>
+                    {% if hasattr(req, 'evaluation') %}
+                        <span class="pill pill-warning">★ {{ req.evaluation.score }}/5</span>
+                    {% else %}
+                        <span style="color: var(--text-muted); font-size: 0.8rem">Pending...</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted);">No requests logged yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

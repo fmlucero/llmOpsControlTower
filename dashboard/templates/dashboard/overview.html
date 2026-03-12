@@ -1,0 +1,112 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<h1>Dashboard Overview</h1>
+
+<div class="kpi-grid">
+    <div class="card kpi-card">
+        <h3>Total Requests</h3>
+        <p class="value">{{ total_requests }}</p>
+    </div>
+    <div class="card kpi-card">
+        <h3>Avg. Latency</h3>
+        <p class="value">{{ avg_latency }} <span style="font-size: 1rem; color: var(--text-muted)">ms</span></p>
+    </div>
+    <div class="card kpi-card">
+        <h3>Total Cost</h3>
+        <p class="value"><span style="font-size: 1rem; color: var(--text-muted)">$</span>{{ total_cost }}</p>
+    </div>
+    <div class="card kpi-card">
+        <h3>Avg. Score (Human)</h3>
+        <p class="value">
+            {% if avg_score > 0 %}
+                {{ avg_score }}<span style="font-size: 1rem; color: var(--text-muted)">/5</span>
+            {% else %}
+                -
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 2rem; height: 300px;">
+    <h3>Requests Over Time (Mocked Line Chart)</h3>
+    <canvas id="reqChart"></canvas>
+</div>
+
+<div class="card">
+    <h3>Recent Interactions</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Model</th>
+                <th>Latency</th>
+                <th>Tokens</th>
+                <th>Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in recent_requests %}
+            <tr>
+                <td>{{ req.created_at|date:"M d, Y H:i" }}</td>
+                <td><span class="pill pill-success">{{ req.model_name_used }}</span></td>
+                <td>{{ req.latency_ms }} ms</td>
+                <td>{{ req.tokens_used }}</td>
+                <td>${{ req.estimated_cost|floatformat:4 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted);">No requests logged yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // A mock chart to show visualization skills
+    const ctx = document.getElementById('reqChart').getContext('2d');
+    
+    // Gradient fill
+    let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.5)');   
+    gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Requests per Day',
+                data: [12, 19, 3, 5, 2, 3, 9],
+                borderColor: '#3b82f6',
+                backgroundColor: gradient,
+                borderWidth: 2,
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#334155' },
+                    ticks: { color: '#94a3b8' }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8' }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
